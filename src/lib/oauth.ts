@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { supabase, authErrorFr, markPasswordRecovery } from './supabase';
@@ -7,12 +7,19 @@ import { openInApp } from './inAppBrowser';
 /**
  * Connexion avec Google ou Apple (Supabase Auth).
  * - Web : redirection classique, la session est récupérée au retour (detectSessionInUrl).
- * - iPhone / Android : ouverture dans le navigateur intégré, retour dans l'app par le lien
- *   io.findmycoach.app://auth-callback, puis création de la session.
+ * - iPhone / iPad : fenêtre de connexion du système (WebAuth, AppDelegate.swift) qui récupère
+ *   elle-même le lien io.findmycoach.app://auth-callback, puis création de la session.
+ * - Android : ouverture dans le navigateur intégré, retour dans l'app par ce même lien.
  */
 export type OAuthProvider = 'google' | 'apple';
 
-const NATIVE_REDIRECT = 'io.findmycoach.app://auth-callback';
+interface WebAuthPlugin {
+  start(options: { url: string; callbackScheme: string }): Promise<{ url?: string; canceled?: boolean }>;
+}
+const WebAuth = registerPlugin<WebAuthPlugin>('WebAuth');
+
+const NATIVE_SCHEME = 'io.findmycoach.app';
+const NATIVE_REDIRECT = `${NATIVE_SCHEME}://auth-callback`;
 const PENDING_ROLE_KEY = 'fmc_oauth_role';
 const PROVIDER_NAME: Record<OAuthProvider, string> = { google: 'Google', apple: 'Apple' };
 
@@ -62,9 +69,53 @@ export async function signInWithProvider(provider: OAuthProvider, role?: 'client
     pendingProvider = provider;
     // Sans attendre : si iOS ne confirme jamais l'affichage, le bouton resterait sur « Ouverture… »
     // (repli sur Safari dans openInApp ; le retour dans l'app se fait par le même lien)
-    void openInApp(data.url);
+    void openSignIn(provider, data.url);
   }
   return {};
+}
+
+/**
+ * iOS : le navigateur intégré peut ignorer sans prévenir la redirection finale vers l'app (refus App
+ * Store du 29 oct., iPad sous iPadOS 27 : compte Apple créé mais l'app restait sur la connexion).
+ * La fenêtre de connexion du système reçoit ce lien directement.
+ */
+async function openSignIn(provider: OAuthProvider, url: string) {
+  if (Capacitor.getPlatform() === 'ios' && Capacitor.isPluginAvailable('WebAuth')) {
+    try {
+      const res = await WebAuth.start({ url, callbackScheme: NATIVE_SCHEME });
+      if (res.url) await handleAuthCallback(res.url);
+      else failPending(`Connexion avec ${PROVIDER_NAME[provider]} annulée.`);
+      return;
+    } catch (err) {
+      console.error('[oauth] fenêtre de connexion du système indisponible', err);
+    }
+  }
+  await openInApp(url);
+}
+
+/** Lien de retour io.findmycoach.app://auth-callback : crée la session ou affiche l'erreur. */
+async function handleAuthCallback(url: string) {
+  const provider = pendingProvider;
+  pendingProvider = null;
+  Browser.close().catch(() => {});
+  const parsed = new URL(url.replace('#', '?'));
+  const p = parsed.searchParams;
+  const code = p.get('code');
+  const access_token = p.get('access_token');
+  const refresh_token = p.get('refresh_token');
+  const errorCode = p.get('error_code') || p.get('error');
+  if (errorCode) {
+    failPending(oauthErrorFr(provider, errorCode, p.get('error_description')));
+    return;
+  }
+  if (p.get('type') === 'recovery') markPasswordRecovery();
+  let error: { message: string } | null = null;
+  if (access_token && refresh_token) {
+    ({ error } = await supabase!.auth.setSession({ access_token, refresh_token }));
+  } else if (code) {
+    ({ error } = await supabase!.auth.exchangeCodeForSession(code));
+  }
+  if (error && provider) failPending(oauthErrorFr(provider, null, error.message));
 }
 
 /** Rôle choisi avant la connexion Google/Apple (« Je suis coach »), valable 30 minutes. */
@@ -83,29 +134,8 @@ export function takePendingRole(): 'client' | 'coach' | null {
 /** Sur mobile : récupère la session quand le navigateur revient dans l'app. */
 export function initOAuthListener() {
   if (!Capacitor.isNativePlatform() || !supabase) return;
-  App.addListener('appUrlOpen', async ({ url }) => {
-    if (!url.startsWith(NATIVE_REDIRECT)) return;
-    const provider = pendingProvider;
-    pendingProvider = null;
-    Browser.close().catch(() => {});
-    const parsed = new URL(url.replace('#', '?'));
-    const p = parsed.searchParams;
-    const code = p.get('code');
-    const access_token = p.get('access_token');
-    const refresh_token = p.get('refresh_token');
-    const errorCode = p.get('error_code') || p.get('error');
-    if (errorCode) {
-      failPending(oauthErrorFr(provider, errorCode, p.get('error_description')));
-      return;
-    }
-    if (p.get('type') === 'recovery') markPasswordRecovery();
-    let error: { message: string } | null = null;
-    if (access_token && refresh_token) {
-      ({ error } = await supabase!.auth.setSession({ access_token, refresh_token }));
-    } else if (code) {
-      ({ error } = await supabase!.auth.exchangeCodeForSession(code));
-    }
-    if (error && provider) failPending(oauthErrorFr(provider, null, error.message));
+  App.addListener('appUrlOpen', ({ url }) => {
+    if (url.startsWith(NATIVE_REDIRECT)) void handleAuthCallback(url);
   });
 
   // Navigateur fermé sans retour dans l'app (« OK », retour arrière, ou connexion expirée renvoyée

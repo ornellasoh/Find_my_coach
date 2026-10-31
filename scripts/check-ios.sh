@@ -26,5 +26,12 @@ if ! grep -q "UIApplicationSceneManifest" ios/App/App/Info.plist; then
   fail=1
 fi
 
+# 4. Connexion Google / Apple par la fenêtre du système (le navigateur intégré peut ignorer le retour
+#    vers l'app : refus App Store du 29 octobre 2026, iPad sous iPadOS 27)
+if ! grep -q "registerPluginInstance(WebAuthPlugin())" ios/App/App/AppDelegate.swift || ! grep -q "WebAuth.start" src/lib/oauth.ts; then
+  echo "❌ Connexion Google / Apple : WebAuth n'est plus branché (AppDelegate.swift, src/lib/oauth.ts)."
+  fail=1
+fi
+
 [ "$fail" -eq 0 ] && echo "✅ Vérifications iOS OK"
 exit "$fail"

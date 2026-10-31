@@ -41,5 +41,5 @@ Leçon du 28 octobre 2026 : le passage aux scènes (exigé par iOS 27) a rendu i
 
 - Avant tout changement natif (version d'iOS ou d'Xcode, Capacitor, plugin, `Info.plist`, `AppDelegate.swift`) : chercher ce qu'il peut casser (notes de version, issues GitHub, code du plugin dans `node_modules`).
 - Après : retester sur iPhone la connexion Google et Apple, un paiement, un pack, l'agenda, la visio et une notification.
-- Toute page externe passe par `openInApp` (`src/lib/inAppBrowser.ts`), jamais `Browser.open` directement. `npm run check:ios` le vérifie avant chaque build Xcode Cloud ; y ajouter chaque nouveau risque trouvé.
+- Toute page externe passe par `openInApp` (`src/lib/inAppBrowser.ts`), jamais `Browser.open` directement ; la connexion Google / Apple sur iOS passe par la fenêtre du système (`WebAuth`, `src/lib/oauth.ts`), car le navigateur intégré peut ignorer le retour vers l'app. `npm run check:ios` le vérifie avant chaque build Xcode Cloud ; y ajouter chaque nouveau risque trouvé.
 - Mise à jour à venir ou risque repéré : l'écrire dans le journal avec le statut `decision` (le risque + l'action proposée), sans attendre la panne.

@@ -113,8 +113,8 @@ Les écrans montrés viennent du mode démonstration de l'app (coachs et séance
 
 ## 3. Informations pour la vérification par Apple (App Review)
 
-**Connexion requise** : oui. Compte client de test : `demo.apple@findmycoach.io` (le même sert pour Google Play).
-Le mot de passe se saisit directement dans App Store Connect, jamais dans ce fichier.
+**Connexion requise** : oui. Compte client de test : `demo.apple@findmycoach.io` (le même sert pour Google Play). Compte coach de test : `demo.coach@findmycoach.io` (demandé par Apple le 29 oct. 2026 ; ses identifiants vont dans les Notes d'App Store Connect, le champ dédié n'en accepte qu'un).
+Les mots de passe se saisissent directement dans App Store Connect, jamais dans ce fichier. Lettres et chiffres uniquement : l'examinateur les retape à la main.
 
 **Coordonnées** : prénom, nom, téléphone et email de la personne à contacter.
 
@@ -125,11 +125,13 @@ Find My Coach met en relation des particuliers et des coachs sportifs indépenda
 
 Paiement : les séances sont des prestations de service individuelles réalisées par une personne (coaching 1 à 1, en personne ou en temps réel). Elles sont réglées par carte via Stripe, conformément aux règles 3.1.3(d) (services de personne à personne en temps réel) et 3.1.3(e) (services consommés en dehors de l'app). Les coachs peuvent aussi proposer des packs de plusieurs séances 1 à 1, payables en une fois ou en 3 ou 5 mensualités : ce sont les mêmes services réels, simplement réglés d'avance. L'app ne vend aucun contenu ni fonctionnalité numérique.
 
+Frais pour les coachs : les coachs ne paient rien, ni pour créer un compte ni pour utiliser une fonction de l'app, et aucun paiement ne leur est demandé, dans l'app ou ailleurs. Il n'y a ni abonnement ni frais d'inscription. Find My Coach retient automatiquement une commission de 15 % sur le prix de chaque séance ou pack payé par un client ; le reste est versé au coach sur son compte bancaire via Stripe Connect.
+
 Contenus des utilisateurs (règle 1.2) : la messagerie et les avis sont modérés. Dans une conversation, le bouton « … » en haut à droite permet de signaler la conversation et de bloquer la personne (elle ne peut plus écrire ni réserver). Chaque avis a un lien « Signaler ». Les messages et avis contenant des insultes sont refusés automatiquement. Les signalements sont traités sous 24 h par l'équipe ; contact : contact@findmycoach.io.
 
 Fonctions réservées : l'écran « Administration » (profil) n'apparaît que pour les administrateurs de Find My Coach (modération, vérification des coachs) ; il n'est pas accessible aux utilisateurs. Aucune fonction cachée ou désactivée.
 
-Compte de test : le compte fourni est un compte client. Depuis l'accueil, ouvrez « Explorer » (« Rechercher » dans les versions suivantes) pour chercher un coach, ouvrez une fiche puis « Réserver la séance ».
+Comptes de test : le compte fourni ci-dessus est un compte client. Depuis l'accueil, ouvrez « Explorer » (« Rechercher » dans les versions suivantes) pour chercher un coach, ouvrez une fiche puis « Réserver la séance ». Compte coach : demo.coach@findmycoach.io, mot de passe : <À SAISIR DANS APP STORE CONNECT UNIQUEMENT>.
 
 Localisation : utilisée uniquement quand l'utilisateur touche « Autour de moi », pour trier les coachs par distance. Elle n'est ni enregistrée ni suivie.
 
