@@ -35,6 +35,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Find My Coach utilise l'appareil photo uniquement quand vous choisissez « Prendre une photo », pour votre photo de profil ou de coach.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Find My Coach accède à vos photos uniquement quand vous en choisissez une pour votre profil ou votre fiche coach.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Find My Coach utilise votre position uniquement quand vous appuyez sur « Autour de moi », pour afficher les coachs proches. Elle n'est ni enregistrée ni suivie.</string>
 	<key>UILaunchStoryboardName</key>
