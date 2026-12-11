@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-interface Tab {
+export interface Tab {
   id: string;
   label: string;
   icon: LucideIcon;
@@ -29,17 +29,13 @@ interface Tab {
 /** Android suit Material 3 (barre pleine largeur) ; iPhone et web suivent iOS 26 (capsule flottante). */
 const isAndroid = Capacitor.getPlatform() === 'android';
 
-export const BottomNav: React.FC = () => {
+/** Onglets de navigation (barre du bas sur mobile, colonne de gauche sur ordinateur). */
+export function useNavTabs() {
   const { currentScreen, navigateTo, currentUser, bookings, coaches, activeSpace } = useApp();
 
   // La barre suit l'espace affiché : un coach dans son espace client voit la barre client
   const role = activeSpace;
   const unreadMessages = useUnreadMessages(currentUser?.id);
-
-  // Pas de barre sur l'accueil, la connexion et le tunnel de réservation
-  if (['onboarding', 'auth', 'coach_profile', 'booking_calendar', 'checkout', 'confirmation'].includes(currentScreen)) {
-    return null;
-  }
 
   // Séances confirmées à venir : pastille de l'onglet Réservations / Planning
   const myCoachId = coaches.find((c) => c.userId === currentUser?.id)?.id;
@@ -67,6 +63,23 @@ export const BottomNav: React.FC = () => {
         ];
 
   const isActive = (t: Tab) => currentScreen === t.screen || !!t.also?.includes(currentScreen);
+  return { tabs, isActive, currentScreen, navigateTo, role };
+}
+
+/** Écrans sans navigation : accueil, connexion et tunnel de réservation. */
+export const SCREENS_WITHOUT_NAV: Screen[] = ['onboarding', 'auth', 'coach_profile', 'booking_calendar', 'checkout', 'confirmation'];
+
+/** Web sur grand écran : la colonne de gauche (DesktopSideNav) remplace la barre du bas. */
+const desktopHidden = Capacitor.isNativePlatform() ? '' : ' lg:hidden';
+
+export const BottomNav: React.FC = () => {
+  const { tabs, isActive, currentScreen, navigateTo, role } = useNavTabs();
+
+  // Pas de barre sur l'accueil, la connexion et le tunnel de réservation
+  if (SCREENS_WITHOUT_NAV.includes(currentScreen)) {
+    return null;
+  }
+
 
   const badge = (t: Tab) =>
     t.badge && t.badge > 0 ? (
@@ -87,7 +100,7 @@ export const BottomNav: React.FC = () => {
   // ---------- Android : barre de navigation Material 3 ----------
   if (isAndroid) {
     return (
-      <nav id={navId} aria-label="Navigation principale" className="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 bg-[#EEF2F5] dark:bg-[#151B27] pt-3 pb-[calc(0.75rem+var(--sab))]">
+      <nav id={navId} aria-label="Navigation principale" className={`fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40${desktopHidden} bg-[#EEF2F5] dark:bg-[#151B27] pt-3 pb-[calc(0.75rem+var(--sab))]`}>
         <ul className="flex">
           {tabs.map((t) => {
             const active = isActive(t);
@@ -121,11 +134,11 @@ export const BottomNav: React.FC = () => {
   return (
     <>
       {/* Fondu en bas de l'écran : sépare le contenu de la barre sans trait */}
-      <div aria-hidden="true" className="fmc-tabbar-fade fixed bottom-0 left-0 right-0 max-w-md mx-auto h-[calc(6.5rem+var(--sab))] z-30 pointer-events-none" />
+      <div aria-hidden="true" className={`fmc-tabbar-fade fixed bottom-0 left-0 right-0 max-w-md mx-auto h-[calc(6.5rem+var(--sab))] z-30 pointer-events-none${desktopHidden}`} />
       <nav
         id={navId}
         aria-label="Navigation principale"
-        className="fmc-tabbar fixed left-2 right-2 bottom-[calc(0.5rem+var(--sab))] max-w-[calc(28rem-1rem)] mx-auto h-16 rounded-full z-40 px-1.5"
+        className={`fmc-tabbar fixed left-2 right-2 bottom-[calc(0.5rem+var(--sab))] max-w-[calc(28rem-1rem)] mx-auto h-16 rounded-full z-40 px-1.5${desktopHidden}`}
       >
         <ul className="flex h-full">
           {tabs.map((t) => {

@@ -7,6 +7,7 @@ import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { RoleSwitcherBanner } from './components/common/RoleSwitcherBanner';
 import { BottomNav } from './components/common/BottomNav';
+import { DesktopSideNav, DesktopAppPromo } from './components/common/DesktopSideNav';
 import { NotificationDrawer } from './components/common/NotificationDrawer';
 import { NewPasswordModal } from './components/common/NewPasswordModal';
 import { ReviewModal } from './components/common/ReviewModal';
@@ -45,6 +46,11 @@ import { AdminDashboard } from './components/admin/AdminDashboard';
 const MainRouter: React.FC = () => {
   useCampaignEffects(); // campagne en cours : logo teinté + icône du téléphone
   const { currentScreen, activeVideoBooking, setActiveVideoBooking, activeChatPartner, setActiveChatPartner, authLoading, isAdmin, loadError, retryLoad, logout } = useApp();
+
+  // Animation de lancement (index.html) : retirée une fois la session chargée
+  React.useEffect(() => {
+    if (!authLoading) (window as any).__fmcLaunchReady?.();
+  }, [authLoading]);
 
   if (authLoading) {
     return (
@@ -126,6 +132,10 @@ const MainRouter: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#EAEFF2] dark:bg-[#060911] text-[#0F172A] dark:text-slate-100 flex flex-col justify-start items-center selection:bg-[#00D664]/30 selection:text-[#00B050] transition-colors duration-200">
+      {/* Version web sur ordinateur : navigation à gauche, app mobile à droite */}
+      <DesktopSideNav />
+      <DesktopAppPromo />
+
       {/* Mobile-first centered frame on wide screens */}
       <div className="w-full max-w-md min-h-screen bg-[#F6F9FA] dark:bg-[#0B0F19] border-x border-slate-200/80 dark:border-slate-800 flex flex-col relative shadow-[0_10px_40px_rgba(0,0,0,0.08)]">
         {/* Top Developer & QA evaluation bar */}

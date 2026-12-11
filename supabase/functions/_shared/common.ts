@@ -43,7 +43,9 @@ export function safeReturnBase(candidate?: string | null): string | null {
     const site = Deno.env.get('SITE_URL');
     const local = /^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /^https?:$/.test(u.protocol);
     const official = site && candidate.startsWith(site);
-    return local || official ? `${u.origin}${u.pathname}` : null;
+    // Version web (app.findmycoach.io) et site : tout sous-domaine de findmycoach.io, en https
+    const ownDomain = u.protocol === 'https:' && /^([a-z0-9-]+\.)*findmycoach\.io$/.test(u.hostname);
+    return local || official || ownDomain ? `${u.origin}${u.pathname}` : null;
   } catch {
     return null;
   }

@@ -7,6 +7,7 @@ coverage/
 .env*
 !.env.example
 !.env.mobile
+!.env.production
 .env.mobile.local
 
 # Capacitor / natif
